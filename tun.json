@@ -1,8 +1,8 @@
 {
   "$schema":"https://sing-box.sagernet.org/schema.json",
   "route":{
-    "final":"proxy",
-    "default_domain_resolver":"direct",
+    // "final":"proxy",
+    "default_domain_resolver":"local",
     "default_http_client":"direct",
     "auto_detect_interface":true,
     "rules":[
@@ -23,17 +23,14 @@
       // ------- specific service -------
       {"domain":"raw.githubusercontent.com","outbound":"github-raw"},
       {"domain":"release-assets.githubusercontent.com","outbound":"github-releases"},
-      {"domain":"dl.google.com","outbound":"google-dl"},
       {"domain_suffix":["recaptcha.net","recaptcha-cn.net"],"domain":"challenges.cloudflare.com","rule_set":["geosite-hcaptcha"],"outbound":"captcha"},
       {"domain_suffix":"wahlap.com","outbound":"wahlap"},
 
-      {"domain":["files.vrchat.cloud","file-variants.vrchat.cloud"],"outbound":"vrchat-file"},
-      {"rule_set":"rule-ffplay","outbound":"ffplay"},
       {"rule_set":"geoip-as199524","port":[27001,27002],"network":"udp","outbound":"vrchat-photonengine"},
-      {"domain":["pipeline.vrchat.cloud","api.vrchat.cloud","15308.kstore.space"],"rule_set":["rule-ffplay","rule-vrchat-video-parse"],"outbound":"direct"},
+      {"domain":["files.vrchat.cloud","file-variants.vrchat.cloud","pipeline.vrchat.cloud","api.vrchat.cloud","15308.kstore.space"],"rule_set":["rule-ffplay","rule-vrchat-video-parse"],"outbound":"direct"},
       {"domain_suffix":"vrchat.com","outbound":"proxy"},
 
-      {"domain":["services.gradle.org","repo.maven.apache.org","steamdb.info"],"rule_set":["geosite-googlefcm","rule-googlefcm","geosite-connectivity-check","rule-steam-download"],"outbound":"direct"},
+      {"domain":["dl.google.com","services.gradle.org","repo.maven.apache.org","steamdb.info"],"rule_set":["geosite-googlefcm","rule-googlefcm","geosite-connectivity-check","rule-steam-download"],"outbound":"direct"},
 
       // ------- country rule -------
       {"rule_set":["geosite-cn","geosite-geolocation-!cn@cn"],"outbound":"direct"},
@@ -80,7 +77,7 @@
     ]
   },
   "dns":{
-    "final":"proxy",
+    // "final":"proxy",
     // "strategy":"ipv4_only",
     "reverse_mapping":true,
     "rules":[
@@ -93,10 +90,9 @@
       {"rule_set":["geosite-category-httpdns-cn","geosite-category-ads-all","geosite-geolocation-!cn@ads","geosite-cn@ads","rule-custom-block"],"action":"reject"},
 
       // ------- specific service -------
-      {"domain":"dl.google.com","server":"google-dl"},
-      {"rule_set":"rule-ffplay","server":"proxy"},
+      // {"rule_set":"rule-ffplay","server":"proxy"},
 
-      {"domain":["files.vrchat.cloud","file-variants.vrchat.cloud","wahlap.com"],"rule_set":["geosite-googlefcm","rule-googlefcm","rule-steam-download","geosite-connectivity-check"],"server":"local"},
+      {"domain":["files.vrchat.cloud","file-variants.vrchat.cloud","dl.google.com"],"rule_set":["geosite-googlefcm","rule-googlefcm","rule-steam-download","geosite-connectivity-check"],"server":"local"},
 
       // ------- country rule -------
       {"rule_set":["geosite-geolocation-!cn@cn","geosite-cn"],"server":"local"},
@@ -104,25 +100,22 @@
       // ------- fakeip -------
       // {"query_type":["AAAA","A"],"server":"fakeip"},
 
-      // ------- unknown -------
-      {"action":"evaluate","server":"proxy"},
-      {"rule_set":"geoip-cn","match_response":true,"server":"local"},
-
       // ------- final -------
-      {"query_type":"A","action":"respond"},
-      {"query_type":"AAAA","action":"respond"}
+      {"action":"evaluate","server":"cloudflare"},
+      {"rule_set":"geoip-cn","match_response":true,"server":"local"},
+      {"action":"respond"}
     ],
     "servers":[
-      {"tag":"proxy","detour":"proxy","server":"dns.cloudflare.com","domain_resolver":"hosts","type":"https"},
-      // {"tag":"subnet","detour":"proxy","server":"dns.google","domain_resolver":"hosts","type":"https"},
-      {"tag":"google-dl","detour":"google-dl","server":"dns.alidns.com","domain_resolver":"hosts","type":"h3"},
-      {"tag":"direct","server":"dns.alidns.com","domain_resolver":"hosts","type":"h3"},
+      {"tag":"cloudflare","detour":"proxy","server":"dns.cloudflare.com","domain_resolver":"hosts","type":"https"},
+      {"tag":"google","detour":"proxy","server":"dns.google","domain_resolver":"hosts","type":"tcp"},
+      {"tag":"alidns","server":"dns.alidns.com","domain_resolver":"hosts","type":"h3"},
+      // {"tag":"dnspod","server":"doh.pub","domain_resolver":"hosts","type":"h3"},
       {"tag":"local","type":"local"},
       // {"tag":"dhcp","type":"dhcp"},
       // {"tag":"fakeip","inet4_range":"198.18.0.0/15","inet6_range":"fc00::/18","type":"fakeip"},
       // {"tag":"resolved","type":"resolved","service":"resolved","accept_default_resolvers":false},
       // {"tag":"tailscale","type":"tailscale","endpoint":"tailscale","accept_default_resolvers":false},
-      {"tag":"localhost","predefined":{"localhost":["127.0.0.1","::"]},"type":"hosts"},
+      {"tag":"localhost","predefined":{"localhost":["127.0.0.1","::1"]},"type":"hosts"},
       {"tag":"vrchat","predefined":{"api.vrchat.cloud":["104.18.26.36","104.18.27.36","2606:4700::6812:1a24","2606:4700::6812:1b24"]},"type":"hosts"},
       {"tag":"hosts","predefined":{"time.cloudflare.com":["162.159.200.123","162.159.200.1"],"dns.pub":["1.12.12.21","120.53.53.53"],"dns.alidns.com":["223.6.6.6","223.5.5.5"],"dns.google":["8.8.4.4", "8.8.8.8"],"dns.cloudflare.com":["104.16.133.229","104.16.132.229"],"cloudflare-dns.com":["104.16.248.249","104.16.249.249"],"raw.githubusercontent.com":["185.199.111.133","185.199.110.133","185.199.109.133","185.199.108.133"],"release-assets.githubusercontent.com":["185.199.111.133","185.199.110.133","185.199.109.133","185.199.108.133"]},"type":"hosts"}
     ]
@@ -137,7 +130,7 @@
     {"tag":"captcha","outbounds":["proxy","direct"],"type":"selector"},
     {"tag":"vrchat-photonengine","outbounds":["direct","proxy","game"],"type":"selector"},
     {"tag":"vrchat-cloud-file","outbounds":["direct","proxy"],"type":"selector"},
-    {"tag":"google-dl","outbounds":["direct","proxy"],"type":"selector"},
+    // {"tag":"google-dl","outbounds":["direct","proxy"],"type":"selector"},
     {"tag":"wahlap","outbounds":["direct","lxns"],"type":"selector"},
     {"tag":"lxns","server_port":8080,"server":"proxy.maimai.lxns.net","type":"http"},
     {"tag":"default","server_port":9910,"server":"localhost","domain_resolver":"localhost","type":"http"},
