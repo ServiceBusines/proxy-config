@@ -1,7 +1,7 @@
 {
   "$schema":"https://sing-box.sagernet.org/schema.json",
   "route":{
-    // "final":"proxy",
+    "final":"proxy",
     "default_domain_resolver":"local",
     "default_http_client":"direct",
     "auto_detect_interface":true,
@@ -13,31 +13,32 @@
       {"action":"sniff"},
       {"protocol":"dns","action":"hijack-dns"},
       {"protocol":"ntp","outbound":"direct"},
-      {"rule_set":["geosite-private","rule-process-geph","rule-process-vpn"],"outbound":"direct"},
+      {"rule_set":["geosite-private","process-geph","process-vpn"],"outbound":"direct"},
 
       // ------- ad -------
-      {"rule_set":["geosite-category-httpdns-cn","geosite-category-ads-all","geosite-geolocation-!cn@ads","geosite-cn@ads","rule-custom-block"],"action":"reject"},
+      {"rule_set":["geosite-category-httpdns-cn","geosite-category-ads-all","geosite-geolocation-!cn@ads","geosite-cn@ads","custom-block"],"action":"reject"},
 
-      {"action":"resolve"},
+      // {"action":"resolve"},
 
       // ------- specific service -------
+      {"rule_set":["geosite-category-ai-!cn","geosite-deepmind"],"outbound":"ai"},
       {"domain":"raw.githubusercontent.com","outbound":"github-raw"},
       {"domain":"release-assets.githubusercontent.com","outbound":"github-releases"},
       {"domain_suffix":["recaptcha.net","recaptcha-cn.net"],"domain":"challenges.cloudflare.com","rule_set":["geosite-hcaptcha"],"outbound":"captcha"},
       {"domain_suffix":"wahlap.com","outbound":"wahlap"},
 
-      {"rule_set":"geoip-as199524","port":[27001,27002],"network":"udp","outbound":"vrchat-photonengine"},
-      {"domain":["files.vrchat.cloud","file-variants.vrchat.cloud","pipeline.vrchat.cloud","api.vrchat.cloud","15308.kstore.space"],"rule_set":["rule-ffplay","rule-vrchat-video-parse"],"outbound":"direct"},
+      {"rule_set":"vrchat-photonengine","outbound":"vrchat-photonengine"},
+      {"domain":["files.vrchat.cloud","file-variants.vrchat.cloud","pipeline.vrchat.cloud","api.vrchat.cloud","15308.kstore.space"],"rule_set":["ffplay","vrchat-video-parse"],"outbound":"direct"},
       {"domain_suffix":"vrchat.com","outbound":"proxy"},
 
-      {"domain":["dl.google.com","services.gradle.org","repo.maven.apache.org","steamdb.info"],"rule_set":["geosite-googlefcm","rule-googlefcm","geosite-connectivity-check","rule-steam-download"],"outbound":"direct"},
+      {"domain":["dl.google.com","services.gradle.org","repo.maven.apache.org","steamdb.info"],"rule_set":["geosite-googlefcm","googlefcm","steam-download"],"outbound":"direct"},
 
       // ------- country rule -------
       {"rule_set":["geosite-cn","geosite-geolocation-!cn@cn"],"outbound":"direct"},
-      // {"rule_set":["geosite-geolocation-!cn","geosite-gfw"],"outbound":"proxy"},
+      {"rule_set":["geosite-geolocation-!cn","geosite-gfw"],"outbound":"proxy"},
 
       // ------- unknown -------
-      // {"action":"resolve"},
+      {"action":"resolve"},
       {"type":"logical","mode":"and","rules":[
         {"rule_set":"geosite-geolocation-!cn","invert":true},
         {"rule_set":"geoip-cn"}
@@ -47,21 +48,25 @@
       {"outbound":"proxy"}
     ],
     "rule_set":[
-      {"tag":"rule-ffplay","rules":[{"domain_regex":[".ffzy-(online|play)[0-9].com$",".feifei-play.com$"]}]},
-      {"tag":"rule-steam-download","rules":[{"domain":"steamcdn-a.akamaihd.net","domain_suffix":["cm.steampowered.com","steamserver.net"]}]},
-      {"tag":"rule-vrchat-video-parse","rules":[{"domain":["kft.vrchat.org.cn","bil.ouo.chat","biliplayer.91vrchat.com","bilibili-real-url.deno.dev"]}]},
-      {"tag":"rule-googlefcm","rules":[{"domain_suffix":["mobile-gtalk6.l.google.com","mobile-gtalk4.l.google.com","mobile-gtalk.l.google.com"]}]},
-      {"tag":"rule-geph-broker","rules":[{"domain":["lambda.us-east-1.amazonaws.com","kubernetes.io","www.cdn77.com"]}]},
-      {"tag":"rule-process-geph","rules":[{"process_name":["geph5-client.exe","geph5.exe"]}]},
-      {"tag":"rule-process-vpn","rules":[{"process_name":["tailscaled.exe","cloudflared.exe"]}]},
+      {"tag":"vrchat-photonengine","rules":[{"domain_suffix":["photonengine.io"]},{"network":"udp","port":27001,"ip_cidr":["37.9.33.0/24","5.8.93.0/24","85.234.65.0/24","87.120.204.0/24"]},{"network":"udp","port":27002,"ip_cidr":["86.105.169.0/24","188.241.71.0/24","80.93.214.0/24","82.117.224.0/24"]}]},
+      {"tag":"ffplay","rules":[{"domain_regex":[".ffzy-(online|play)[0-9].com$",".feifei-play.com$"]}]},
+      {"tag":"steam-download","rules":[{"domain":"steamcdn-a.akamaihd.net","domain_suffix":["cm.steampowered.com","steamserver.net"]}]},
+      {"tag":"vrchat-video-parse","rules":[{"domain":["kft.vrchat.org.cn","bil.ouo.chat","biliplayer.91vrchat.com","bilibili-real-url.deno.dev"]}]},
+      {"tag":"googlefcm","rules":[{"domain_suffix":["mobile-gtalk6.l.google.com","mobile-gtalk4.l.google.com","mobile-gtalk.l.google.com"]}]},
+      {"tag":"geph-broker","rules":[{"domain":["lambda.us-east-1.amazonaws.com","kubernetes.io","www.cdn77.com"]}]},
+      {"tag":"process-geph","rules":[{"process_name":["geph5-client.exe","geph5.exe"]}]},
+      {"tag":"process-vpn","rules":[{"process_name":["tailscaled.exe","cloudflared.exe"]}]},
 
       {"tag":"geosite-geolocation-!cn@ads","url":"https://raw.githubusercontent.com/nekolsd/sing-geosite/rule-set/geolocation-!cn@ads.srs","http_client":"ruleset","type":"remote"},
       {"tag":"geosite-cn@ads","url":"https://raw.githubusercontent.com/nekolsd/sing-geosite/rule-set/cn@ads.srs","http_client":"ruleset","type":"remote"},
       {"tag":"geosite-category-httpdns-cn","url":"https://raw.githubusercontent.com/nekolsd/sing-geosite/rule-set/category-httpdns-cn.srs","http_client":"ruleset","type":"remote"},
       {"tag":"geosite-category-ads-all","url":"https://raw.githubusercontent.com/nekolsd/sing-geosite/rule-set/category-ads-all.srs","http_client":"ruleset","type":"remote"},
+
+      {"tag":"geosite-deepmind","url":"https://raw.githubusercontent.com/nekolsd/sing-geosite/rule-set/category-ai-!cn.srs","http_client":"ruleset","type":"remote"},
+      {"tag":"geosite-category-ai-!cn","url":"https://raw.githubusercontent.com/nekolsd/sing-geosite/rule-set/category-ai-!cn.srs","http_client":"ruleset","type":"remote"},
       {"tag":"geosite-hcaptcha","url":"https://raw.githubusercontent.com/nekolsd/sing-geosite/rule-set/hcaptcha.srs","http_client":"ruleset","type":"remote"},
       {"tag":"geosite-googlefcm","url":"https://raw.githubusercontent.com/nekolsd/sing-geosite/rule-set/googlefcm.srs","http_client":"ruleset","type":"remote"},
-      {"tag":"geosite-connectivity-check","url":"https://raw.githubusercontent.com/nekolsd/sing-geosite/rule-set/connectivity-check.srs","http_client":"ruleset","type":"remote"},
+      // {"tag":"geosite-connectivity-check","url":"https://raw.githubusercontent.com/nekolsd/sing-geosite/rule-set/connectivity-check.srs","http_client":"ruleset","type":"remote"},
       {"tag":"geosite-geolocation-!cn","url":"https://raw.githubusercontent.com/nekolsd/sing-geosite/rule-set/geolocation-!cn.srs","http_client":"ruleset","type":"remote"},
       {"tag":"geosite-gfw","url":"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/gfw.srs","http_client":"ruleset","type":"remote"},
       {"tag":"geosite-geolocation-!cn@cn","url":"https://raw.githubusercontent.com/nekolsd/sing-geosite/rule-set/geolocation-!cn@cn.srs","http_client":"ruleset","type":"remote"},
@@ -73,7 +78,7 @@
       // {"tag":"geoip-telegram","url":"https://raw.githubusercontent.com/nekolsd/geoip/release/srs/telegram.srs","http_client":"ruleset","type":"remote"},
       {"tag":"geoip-cn","url":"https://raw.githubusercontent.com/nekolsd/geoip/release/srs/cn.srs","http_client":"ruleset","type":"remote"},
 
-      {"tag":"rule-custom-block","rules":[{"domain":["2fa.qwq2333.top","api.qwq2333.top"]}]}
+      {"tag":"custom-block","rules":[{"domain":["2fa.qwq2333.top","api.qwq2333.top"]}]}
     ]
   },
   "dns":{
@@ -84,18 +89,20 @@
       {"domain":"localhost","server":"localhost"},
       {"preferred_by":"hosts","server":"hosts"},
       {"rule_set":"geosite-private","server":"local"},
-      {"rule_set":["rule-geph-broker","rule-process-geph","rule-process-vpn"],"server":"direct"},
+      {"rule_set":["geph-broker","process-geph","process-vpn"],"server":"direct"},
 
       // ------- ad -------
-      {"rule_set":["geosite-category-httpdns-cn","geosite-category-ads-all","geosite-geolocation-!cn@ads","geosite-cn@ads","rule-custom-block"],"action":"reject"},
+      {"rule_set":["geosite-category-httpdns-cn","geosite-category-ads-all","geosite-geolocation-!cn@ads","geosite-cn@ads","custom-block"],"action":"reject"},
 
       // ------- specific service -------
-      // {"rule_set":"rule-ffplay","server":"proxy"},
+      {"rule_set":["geosite-category-ai-!cn","geosite-deepmind"],"server":"ai"},
+      // {"rule_set":"ffplay","server":"proxy"},
 
-      {"domain":["files.vrchat.cloud","file-variants.vrchat.cloud","dl.google.com"],"rule_set":["geosite-googlefcm","rule-googlefcm","rule-steam-download","geosite-connectivity-check"],"server":"local"},
+      {"domain":["files.vrchat.cloud","file-variants.vrchat.cloud","dl.google.com"],"rule_set":["geosite-googlefcm","googlefcm","steam-download"],"server":"local"},
 
       // ------- country rule -------
       {"rule_set":["geosite-geolocation-!cn@cn","geosite-cn"],"server":"local"},
+      {"rule_set":["geosite-geolocation-!cn","geosite-gfw"],"server":"cloudflare"},
 
       // ------- fakeip -------
       // {"query_type":["AAAA","A"],"server":"fakeip"},
@@ -111,7 +118,6 @@
       {"tag":"alidns","server":"dns.alidns.com","domain_resolver":"hosts","type":"h3"},
       // {"tag":"dnspod","server":"doh.pub","domain_resolver":"hosts","type":"h3"},
       {"tag":"local","type":"local"},
-      // {"tag":"dhcp","type":"dhcp"},
       // {"tag":"fakeip","inet4_range":"198.18.0.0/15","inet6_range":"fc00::/18","type":"fakeip"},
       // {"tag":"resolved","type":"resolved","service":"resolved","accept_default_resolvers":false},
       // {"tag":"tailscale","type":"tailscale","endpoint":"tailscale","accept_default_resolvers":false},
@@ -123,18 +129,15 @@
   "outbounds":[
     {"tag":"proxy","outbounds":["default","alt"],"type":"selector"},
     {"tag":"game","outbounds":["default","alt"],"type":"selector"},
-    {"tag":"vrchat-file","outbounds":["direct","proxy"],"type":"selector"},
-    {"tag":"ffplay","outbounds":["direct","proxy"],"type":"selector"},
+    {"tag":"ai","outbounds":["default","alt"],"type":"selector"},
     {"tag":"github-raw","outbounds":["proxy","direct"],"type":"selector"},
     {"tag":"github-releases","outbounds":["proxy","direct"],"type":"selector"},
     {"tag":"captcha","outbounds":["proxy","direct"],"type":"selector"},
     {"tag":"vrchat-photonengine","outbounds":["direct","proxy","game"],"type":"selector"},
-    {"tag":"vrchat-cloud-file","outbounds":["direct","proxy"],"type":"selector"},
-    // {"tag":"google-dl","outbounds":["direct","proxy"],"type":"selector"},
     {"tag":"wahlap","outbounds":["direct","lxns"],"type":"selector"},
     {"tag":"lxns","server_port":8080,"server":"proxy.maimai.lxns.net","type":"http"},
-    {"tag":"default","server_port":9910,"server":"localhost","domain_resolver":"localhost","type":"http"},
-    {"tag":"alt","server_port":9909,"server":"localhost","domain_resolver":"localhost","type":"http"},
+    {"tag":"default","server_port":9910,"server":"127.0.0.1","domain_resolver":"localhost","type":"http"},
+    {"tag":"alt","server_port":9909,"server":"127.0.0.1","domain_resolver":"localhost","type":"http"},
     {"tag":"direct","outbounds":["direct-default","direct-perfer-ipv6","direct-perfer-ipv4","direct-ipv6-only","direct-ipv4-only"],"type":"selector"},
     {"tag":"direct-ipv6-only","domain_resolver":{"strategy":"ipv6_only","server":"local"},"type":"direct"},
     {"tag":"direct-ipv4-only","domain_resolver":{"strategy":"ipv4_only","server":"local"},"type":"direct"},
@@ -157,18 +160,10 @@
       "auto_route":true,
       // "strict_route":true,
       // "auto_redirect":true,
-      // "include_uid":1000,
-      // "exclude_uid":0,
-      // "interface_name":"wlan1",
-      // "exclude_mptcp":true,
-      // "loopback_address":"10.7.0.1",
       // "route_exclude_address_set":["geoip-cn"],
       "platform":{"http_proxy":{"server":"127.0.0.1","server_port":7890,"enabled":true}},
       "type":"tun"
     },
-    // {"tag":"tproxy","type":"tproxy","listen":"::","listen_port":7893},
-    // {"tag":"redirect","type":"redirect","listen":"::","listen_port":7892},
-    // {"tag":"dns","type":"socks","listen":"0.0.0.0","listen_port":7891},
     {"tag":"mixed","type":"mixed","listen":"::","listen_port":7890}
   ],
   "endpoints":[
@@ -182,7 +177,7 @@
   "services":[
     // {"tag":"usbip-server","provider":"dynamic","type":"usbip-server"},
     // {"tag":"resolved","type":"resolved"},
-    {"tag":"api","secret":"thisIsPassword@","listen":"::","listen_port":9090,"type":"api"}
+    {"tag":"api","secret":"thisIsPassword@","listen":"127.0.0.1","listen_port":9090,"type":"api"}
   ],
   // "ntp":{
   //   "enabled":true,
@@ -196,7 +191,7 @@
     "level":"info"
   },
   "experimental":{
-    "clash_api":{"secret":"thisIsPassword@","external_controller":"[::]:9091"},
+    "clash_api":{"secret":"thisIsPassword@","external_controller":"127.0.0.1:9091"},
     "cache_file":{"path":"cache.db","store_fakeip":false,"store_dns":false,"enabled":true}
   }
 }
