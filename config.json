@@ -8,7 +8,8 @@
     "rules":[
       {"port":53,"action":"hijack-dns"},
       {"port":123,"network":"udp","action":"bypass"},
-      {"ip_cidr":["100.64.0.0/10","fd7a:115c:a1e0::/48"],"outbound":"cgnet"}
+      {"ip_cidr":"100.64.0.0/10","outbound":"cgnet"}
+      {"ip_cidr":"fd7a:115c:a1e0::/48","outbound":"tailscale"}
       {"ip_is_private":true,"action":"bypass"},
 
       {"action":"sniff"},
@@ -125,6 +126,8 @@
   },
   "outbounds":[
     {"tag":"proxy","outbounds":["default","alt"],"type":"selector"},
+    {"tag":"direct","outbounds":["direct-default","direct-perfer-ipv6","direct-perfer-ipv4","direct-ipv6-only","direct-ipv4-only"],"type":"selector"},
+    {"tag":"cgnet","outbounds":["tailscale","direct"],"type":"selector"},
     {"tag":"game","outbounds":["default","alt"],"type":"selector"},
     {"tag":"ai","outbounds":["default","alt"],"type":"selector"},
     {"tag":"github-raw","outbounds":["proxy","direct"],"type":"selector"},
@@ -133,10 +136,10 @@
     {"tag":"vrchat-photonengine","outbounds":["direct","proxy","game"],"type":"selector"},
     {"tag":"vrchat-api","outbounds":["direct","proxy"],"type":"selector"},
     {"tag":"wahlap","outbounds":["direct","lxns"],"type":"selector"},
+
     {"tag":"lxns","server_port":8080,"server":"proxy.maimai.lxns.net","type":"http"},
-    {"tag":"default","server_port":9910,"server":"127.0.0.1","domain_resolver":"localhost","type":"http"},
-    {"tag":"alt","server_port":9909,"server":"127.0.0.1","domain_resolver":"localhost","type":"http"},
-    {"tag":"direct","outbounds":["direct-default","direct-perfer-ipv6","direct-perfer-ipv4","direct-ipv6-only","direct-ipv4-only"],"type":"selector"},
+    {"tag":"default","server_port":9910,"server":"localhost","domain_resolver":"localhost","type":"http"},
+    {"tag":"alt","server_port":9909,"server":"localhost","domain_resolver":"localhost","type":"http"},
     {"tag":"direct-ipv6-only","domain_resolver":{"strategy":"ipv6_only","server":"local"},"type":"direct"},
     {"tag":"direct-ipv4-only","domain_resolver":{"strategy":"ipv4_only","server":"local"},"type":"direct"},
     {"tag":"direct-perfer-ipv6","domain_resolver":{"strategy":"prefer_ipv6","server":"local"},"type":"direct"},
