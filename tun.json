@@ -128,6 +128,7 @@
     {"tag":"github-releases","outbounds":["proxy","direct"],"type":"selector"},
     {"tag":"captcha","outbounds":["proxy","direct"],"type":"selector"},
     {"tag":"vrchat-photonengine","outbounds":["direct","proxy","game"],"type":"selector"},
+    {"tag":"vrchat-api","outbounds":["direct","proxy"],"type":"selector"},
     {"tag":"wahlap","outbounds":["direct","lxns"],"type":"selector"},
     {"tag":"lxns","server_port":8080,"server":"proxy.maimai.lxns.net","type":"http"},
     {"tag":"default","server_port":9910,"server":"127.0.0.1","domain_resolver":"localhost","type":"http"},
