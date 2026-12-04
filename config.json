@@ -162,7 +162,7 @@
     {"tag":"mixed","type":"mixed","listen":"::","listen_port":7890}
   ],
   "endpoints":[
-    // {"tag":"tailscale","type":"tailscale"}
+    {"tag":"tailscale","type":"tailscale"}
   ],
   "http_clients":[
     {"tag":"proxy","detour":"proxy"},
