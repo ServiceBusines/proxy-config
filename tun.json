@@ -28,6 +28,7 @@
       {"domain_suffix":"wahlap.com","outbound":"wahlap"},
 
       {"rule_set":"vrchat-photonengine","outbound":"vrchat-photonengine"},
+      {"domain":["pipeline.vrchat.cloud","api.vrchat.cloud"],"outbound":"vrchat-api"},
       {"domain":["files.vrchat.cloud","file-variants.vrchat.cloud","pipeline.vrchat.cloud","api.vrchat.cloud","15308.kstore.space"],"rule_set":["ffplay","vrchat-video-parse"],"outbound":"direct"},
       {"domain_suffix":"vrchat.com","outbound":"proxy"},
 
@@ -94,8 +95,8 @@
       {"domain":["files.vrchat.cloud","file-variants.vrchat.cloud","dl.google.com"],"rule_set":["steam-download"],"server":"local"},
 
       // ------- country rule -------
-      {"rule_set":"geosite-cn","server":"local"},
       {"rule_set":["geosite-geolocation-!cn","geosite-gfw"],"server":"cloudflare"},
+      {"rule_set":"geosite-cn","server":"local"},
 
       // ------- fakeip -------
       // {"query_type":["AAAA","A"],"server":"fakeip"},
@@ -184,7 +185,7 @@
     "level":"info"
   },
   "experimental":{
-    "clash_api":{"secret":"thisIsPassword@","external_controller":"127.0.0.1:9091"},
+    // "clash_api":{"secret":"thisIsPassword@","external_controller":"127.0.0.1:9091"},
     "cache_file":{"path":"cache.db","store_fakeip":false,"store_dns":false,"enabled":true}
   }
 }
