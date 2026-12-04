@@ -8,6 +8,7 @@
     "rules":[
       {"port":53,"action":"hijack-dns"},
       {"port":123,"network":"udp","action":"bypass"},
+      {"ip_cidr":["100.64.0.0/10","fd7a:115c:a1e0::/48"],"outbound":"cgnet"}
       {"ip_is_private":true,"action":"bypass"},
 
       {"action":"sniff"},
@@ -77,7 +78,7 @@
     ]
   },
   "dns":{
-    // "final":"cloudflare",
+    "final":"cloudflare",
     // "strategy":"ipv4_only",
     "reverse_mapping":true,
     "rules":[
