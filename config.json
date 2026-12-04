@@ -32,6 +32,7 @@
       {"domain":["files.vrchat.cloud","file-variants.vrchat.cloud","pipeline.vrchat.cloud","api.vrchat.cloud","15308.kstore.space"],"rule_set":["ffplay","vrchat-video-parse"],"outbound":"direct"},
       {"domain_suffix":"vrchat.com","outbound":"proxy"},
 
+      {"package_name":"com.android.vending","outbound":"proxy"},
       {"domain":["dl.google.com","services.gradle.org","repo.maven.apache.org","steamdb.info"],"rule_set":["steam-download"],"outbound":"direct"},
 
       // ------- country rule -------
@@ -90,7 +91,7 @@
 
       // ------- specific service -------
       {"rule_set":"geosite-category-ai-!cn","server":"cloudflare"},
-      {"package_name":"com.android.vending","server":"cloudflare"}
+      {"package_name":"com.android.vending","server":"cloudflare"},
       // {"rule_set":"ffplay","server":"cloudflare"},
 
       {"domain":["files.vrchat.cloud","file-variants.vrchat.cloud","dl.google.com"],"rule_set":["steam-download"],"server":"local"},
