@@ -90,6 +90,7 @@
 
       // ------- specific service -------
       {"rule_set":"geosite-category-ai-!cn","server":"cloudflare"},
+      {"package_name":"com.android.vending","server":"cloudflare"}
       // {"rule_set":"ffplay","server":"cloudflare"},
 
       {"domain":["files.vrchat.cloud","file-variants.vrchat.cloud","dl.google.com"],"rule_set":["steam-download"],"server":"local"},
