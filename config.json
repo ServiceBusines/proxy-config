@@ -96,8 +96,8 @@
       {"domain":["files.vrchat.cloud","file-variants.vrchat.cloud","dl.google.com"],"rule_set":["steam-download"],"server":"local"},
 
       // ------- country rule -------
-      {"rule_set":["geosite-geolocation-!cn","geosite-gfw"],"server":"cloudflare"},
       {"rule_set":"geosite-cn","server":"local"},
+      {"rule_set":["geosite-geolocation-!cn","geosite-gfw"],"server":"cloudflare"},
 
       // ------- fakeip -------
       // {"query_type":["AAAA","A"],"server":"fakeip"},
