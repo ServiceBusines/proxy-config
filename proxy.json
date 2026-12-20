@@ -15,7 +15,7 @@
       {"action":"sniff"},
       {"protocol":"dns","action":"hijack-dns"},
       {"protocol":"ntp","outbound":"direct"},
-      {"rule_set":["geosite-private","process-geph","process-vpn"],"outbound":"direct"},
+      {"rule_set":"geosite-private","outbound":"direct"},
 
       // ------- ad -------
       {"rule_set":["geosite-category-httpdns-cn","geosite-category-ads-all","custom-block"],"action":"reject"},
@@ -58,8 +58,6 @@
       {"tag":"vrchat-video-parse","rules":[{"domain":["kft.vrchat.org.cn","bil.ouo.chat","biliplayer.91vrchat.com","bilibili-real-url.deno.dev"]}]},
       // {"tag":"googlefcm","rules":[{"domain_suffix":["mobile-gtalk6.l.google.com","mobile-gtalk4.l.google.com","mobile-gtalk.l.google.com"]}]},
       {"tag":"geph-broker","rules":[{"domain":["lambda.us-east-1.amazonaws.com","fonts.bunny.net","www.cdn77.com","gcore.com"]}]},
-      {"tag":"process-geph","rules":[{"process_name":["geph5-client.exe","geph5.exe"]}]},
-      {"tag":"process-vpn","rules":[{"process_name":["tailscaled.exe","cloudflared.exe"]}]},
 
       {"tag":"geosite-category-ai-!cn","url":"https://raw.githubusercontent.com/touhoured/sing-ruleset/refs/heads/ruleset/category-ai-!cn.srs","http_client":"ruleset","type":"remote"},
       {"tag":"geosite-hcaptcha","url":"https://raw.githubusercontent.com/touhoured/sing-ruleset/refs/heads/ruleset/hcaptcha.srs","http_client":"ruleset","type":"remote"},
@@ -86,7 +84,7 @@
       {"domain":"localhost","server":"localhost"},
       {"preferred_by":"hosts","server":"hosts"},
       {"rule_set":"geosite-private","server":"local"},
-      {"rule_set":["geph-broker","process-geph","process-vpn"],"server":"alidns"},
+      {"rule_set":"geph-broker","server":"alidns"},
 
       // ------- ad -------
       {"rule_set":["geosite-category-httpdns-cn","geosite-category-ads-all","custom-block"],"action":"reject"},
